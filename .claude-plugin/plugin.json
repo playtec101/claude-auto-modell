@@ -1,0 +1,10 @@
+{
+  "name": "auto-modell",
+  "version": "0.5.1",
+  "description": "Community-Mod zur automatischen Modellwahl; öffentlich bereinigte Fassung nach danniely/claude-auto-model.",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "engines": {
+    "claude-code": ">=2.1.354"
+  }
+}

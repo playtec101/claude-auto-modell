@@ -1,0 +1,53 @@
+import { expect, mock, test } from 'claude-code/testing'
+import type { Engine } from 'claude-code/testing'
+const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 }
+const O = 'claude-opus-5-5'
+const S = 'claude-sonnet-5-6'
+function engine(on: Parameters<Parameters<typeof test>[1]>[1], tokens: number, replyFor: (prompt: string) => string) {
+  on('session.messages', () => ({ value: [{ role: 'assistant', text: '', toolUses: [] }] }))
+  const sent: string[] = []
+  const shown: string[] = []
+  mock.store(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('command.register', () => ({ value: { command: 'auto-modell' } }))
+  on('ui.status', (_, e) => { shown.push(JSON.stringify(e)); return { value: undefined } })
+  on('session.usage', () => ({ value: { startedAt: 0, context: { tokens, window: 200000 }, rateLimits: [] } }))
+  on('model.complete', (_, e) => ({ value: { isAnswered: true, text: replyFor(e.prompt), usage: USAGE } }))
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  on('turn.step', async function* (_, e) {
+    sent.push(e.model + ' ' + e.effort)
+    return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn', usage: { ...USAGE, model: e.model === 'opus' ? 'claude-opus-5-6-20261101' : e.model } }
+  })
+  on('turn.complete', () => ({ text: '' }))
+  return { sent, shown }
+}
+let n = 0
+async function turn($: Engine, text: string, model = O, agentId?: string) {
+  const turnId = 't' + (++n)
+  await $.turn.start({ turnId, text, agentId })
+  const stream = $.turn.step({ turnId, index: 0, model, effort: 'xhigh', messageCount: 1, agentId })
+  for await (const _ of stream) {}
+  await stream.result
+  await $.turn.complete({ turnId, answer: '', durationMs: 1, isAborted: false, reason: 'answer', agentId })
+}
+test('Stufen und tatsächliche Opus-Version', async ($, on) => {
+  const { sent, shown } = engine(on, 1000, p => p.includes('Konzept') ? 'deep' : p.includes('Backup') ? 'secure' : 'standard')
+  await turn($, 'Wie viel Uhr ist es?')
+  await turn($, 'Erstelle eine Testdatei')
+  await turn($, 'Entwirf ein Konzept')
+  await turn($, 'Ändere das Backup')
+  expect(sent).toEqual(['haiku undefined','sonnet medium','opus high','opus high'])
+  expect(shown.some(x => x.includes('opus 5.6'))).toEqual(true)
+})
+test('Cache erhalten, nach drei einfachen Anfragen absteigen', async ($, on) => {
+  const { sent } = engine(on, 100000, () => 'standard')
+  await turn($, 'Wie viel Uhr ist es?')
+  await turn($, 'Wie viel Uhr ist es?')
+  await turn($, 'Wie viel Uhr ist es?')
+  expect(sent).toEqual(['opus low','opus low','haiku undefined'])
+})
+test('Unklare Klassifikation lässt Menümodell unangetastet', async ($, on) => {
+  const { sent } = engine(on, 1000, () => 'unknown')
+  await turn($, 'Testanfrage', S)
+  expect(sent).toEqual([S + ' xhigh'])
+})

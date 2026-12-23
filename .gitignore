@@ -1,0 +1,7 @@
+.claude-plugin/types/
+.claude/
+.env
+.env.*
+*.log
+*.jsonl
+node_modules/

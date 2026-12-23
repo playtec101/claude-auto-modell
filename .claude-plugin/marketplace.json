@@ -1,0 +1,12 @@
+{
+  "name": "auto-modell-community",
+  "owner": {
+    "name": "Community"
+  },
+  "plugins": [
+    {
+      "name": "auto-modell",
+      "source": "./"
+    }
+  ]
+}
