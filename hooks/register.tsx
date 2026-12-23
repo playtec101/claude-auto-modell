@@ -35,8 +35,8 @@ const PEER = /<cross-session-message[^>]*>([\s\S]*?)<\/cross-session-message>/g
 const inner = (text: string): string => {
   const matches = [...text.matchAll(PEER)]
   if (matches.length === 0) return text
-  const before = text.slice(0, matches[0].index).replace('Another Claude session sent a message:', '').trim()
-  return [before, ...matches.map(match => match[1].trim())].filter(part => part !== '').join('\n')
+  const before = text.slice(0, matches[0]?.index ?? 0).replace('Another Claude session sent a message:', '').trim()
+  return [before, ...matches.map(match => (match[1] ?? '').trim())].filter(part => part !== '').join('\n')
 }
 // Eine Helfer-Rückmeldung ist kein Auftrag; eigener Text daneben schon.
 const NOTE = /<task-notification>[\s\S]*?<\/task-notification>/g
@@ -52,7 +52,7 @@ export const takesEffort = (model: string, hasEffort: boolean): boolean =>
 const version = (model: string): number[] => (model.match(/[0-9]+/g) ?? []).map(Number).filter(part => part < 1000)
 const isOlder = (a: string, b: string): boolean => {
   const [x, y] = [version(a), version(b)]
-  return x.length > 0 && y.length > 0 && ((x[0] - y[0]) || ((x[1] ?? 0) - (y[1] ?? 0))) < 0
+  return x.length > 0 && y.length > 0 && (((x[0] ?? 0) - (y[0] ?? 0)) || ((x[1] ?? 0) - (y[1] ?? 0))) < 0
 }
 // Neueste bekannte Opus-Version: ist eine ältere Opus-Version aktiv, stuft die Auto-KI auf „opus“ (= neueste) hoch.
 const NEWEST_OPUS = 'claude-opus-5-6'

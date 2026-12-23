@@ -29,14 +29,14 @@ Automatische Auswahl von Modellfamilie und Denktiefe pro Aufgabe, mit Rücksicht
    ```sh
    claude plugin validate . --strict
    claude plugin test
-   claude --plugin-dir .
+   claude --plugin-dir ./
    ```
 
 5. In der Test-Sitzung `/auto-modell status` ausführen. Standardmäßig ist Auto-Modell an; `/auto-modell off` deaktiviert, `/auto-modell on` aktiviert. Die Anzeige nennt Stufe, Modell und Effort. Vor der ersten Antwort kann nur der Alias erscheinen; danach kann die gemeldete tatsächliche Modellversion angezeigt werden.
 6. Erst wenn die Tests und eine echte Test-Sitzung erfolgreich sind, bei Bedarf dauerhaft auf Benutzer-Ebene installieren. Aus dem Terminal im Repo:
 
    ```sh
-   claude plugin marketplace add .
+   claude plugin marketplace add ./
    claude plugin install auto-modell@auto-modell-community
    ```
 
@@ -71,7 +71,7 @@ Im Testprojekt ausschließlich neutrale Beispieltexte verwenden. Die Tabelle zei
 
 ### Prüfstand dieser öffentlichen Variante
 
-JSON-Manifeste und TypeScript-Syntax wurden geprüft (JSX-Ausgabe beim Syntaxcheck ersetzt). Vier separate Mock-Prüfungen waren erfolgreich: Upgrade auf Opus und Versionsanzeige, Cache-Verhalten, unklare Einstufung sowie unveränderte Subagenten. Der echte Claude-Code-Validator, dessen Test-Runner und die Live-Sitzung konnten hier nicht ausgeführt werden. Diese drei Prüfungen vor regulärer Nutzung durchführen.
+Die Version 0.5.2 wurde in einem frischen, isolierten Checkout mit Claude Code 2.1.354 geprüft: strikte Plugin-Validierung erfolgreich (optionales Katalog-Icon fehlt), nativer Plugin-Test-Runner erfolgreich, tatsächliches Laden des Moduls und Status-Befehl erfolgreich, Installation und vollständige Deinstallation einschließlich lokalem Marketplace erfolgreich. Zusätzlich: 18 separate simulierte Hook-Szenarien des Ausgangsstands incl. Timeout, Cache, Effort, Alias und Subagenten bestanden. Der Test-Runner nutzt gemockte Modellantworten; echte Modellanfragen wurden bewusst ohne Konto und Kosten nicht ausgeführt. Vor regulärer Nutzung die Live-Verfügbarkeit in der eigenen Sitzung prüfen.
 
 ## Datenschutz und Grenzen
 

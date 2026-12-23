@@ -8,5 +8,6 @@
       "name": "auto-modell",
       "source": "./"
     }
-  ]
+  ],
+  "description": "Datenschutzbereinigte Community-Mod zur automatischen Modellwahl"
 }
